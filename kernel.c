@@ -444,6 +444,9 @@ struct process *create_process(const void *image, size_t image_size) {
                  PAGE_U | PAGE_R | PAGE_W | PAGE_X);
     }
 
+    // Make the copied instructions visible to instruction fetches.
+    __asm__ __volatile__("fence.i" ::: "memory");
+
     proc->pid = i + 1;
     proc->state = PROC_RUNNABLE;
     proc->sp = (uint32_t) sp;

@@ -26,7 +26,7 @@ extern char _binary_shell_bin_start[], _binary_shell_bin_size[];
 또한, 애플리케이션을 시작하기 위해 `create_process` 함수를 다음과 같이 수정합니다:
 
 
-```c [kernel.c] {1-3,5,11,20-33}
+```c [kernel.c] {1-3,5,11,20-36}
 void user_entry(void) {
     PANIC("not yet implemented");
 }
@@ -60,6 +60,9 @@ struct process *create_process(const void *image, size_t image_size) {
         map_page(page_table, USER_BASE + off, page,
                  PAGE_U | PAGE_R | PAGE_W | PAGE_X);
     }
+
+    // Make the copied instructions visible to instruction fetches.
+    __asm__ __volatile__("fence.i" ::: "memory");
 ```
 
 `create_process` 함수를 실행 이미지의 포인터(`image`)와 이미지 크기(`image_size`)를 인자로 받도록 수정했습니다. 이 함수는 지정된 크기만큼 실행 이미지를 페이지 단위로 복사하여 프로세스의 페이지 테이블에 매핑합니다. 또한, 첫 번째 컨텍스트 스위치 시 점프할 주소를 user_entry로 설정합니다. 현재는 이 함수를 빈 함수로 유지합니다.

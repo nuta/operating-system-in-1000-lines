@@ -20,7 +20,7 @@ extern char _binary_shell_bin_start[], _binary_shell_bin_size[];
 
 另外，也要更新 `create_process` 函式，讓它能夠啟動應用程式：
 
-```c [kernel.c] {1-3,5,11,20-33}
+```c [kernel.c] {1-3,5,11,20-36}
 void user_entry(void) {
     PANIC("not yet implemented");
 }
@@ -54,6 +54,9 @@ struct process *create_process(const void *image, size_t image_size) {
         map_page(page_table, USER_BASE + off, page,
                  PAGE_U | PAGE_R | PAGE_W | PAGE_X);
     }
+
+    // Make the copied instructions visible to instruction fetches.
+    __asm__ __volatile__("fence.i" ::: "memory");
 ```
 
 我們已經修改了 `create_process` 函式，讓它接受執行映像的指標（`image`）以及映像大小（`image_size`）作為參數。它會根據指定的大小，逐頁複製執行映像，並將這些頁面映射到該行程的分頁表中。此外，它會將第一次上下文切換（context switch）時要跳躍的目標位址設定為 `user_entry`。目前我們會先將 `user_entry` 留空，作為預留的跳躍點。

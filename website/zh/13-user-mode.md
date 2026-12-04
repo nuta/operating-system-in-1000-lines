@@ -23,7 +23,7 @@ extern char _binary_shell_bin_start[], _binary_shell_bin_size[];
 
 同时，更新 `create_process` 函数以启动应用程序：
 
-```c [kernel.c] {1-3,5,11,20-33}
+```c [kernel.c] {1-3,5,11,20-35}
 void user_entry(void) {
     PANIC("not yet implemented");
 }
@@ -56,6 +56,9 @@ struct process *create_process(const void *image, size_t image_size) {
         map_page(page_table, USER_BASE + off, page,
                  PAGE_U | PAGE_R | PAGE_W | PAGE_X);
     }
+
+    // Make the copied instructions visible to instruction fetches.
+    __asm__ __volatile__("fence.i" ::: "memory");
 ```
 
 我们修改了 `create_process` 以接受执行镜像的指针(`image`)和镜像大小(`image_size`)作为参数。它按指定大小逐页复制执行镜像并将其映射到进程的页表中。同时，它将第一次上下文切换的跳转目标设置为 `user_entry`。目前，我们将保持这个函数为空。
