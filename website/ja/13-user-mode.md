@@ -24,7 +24,7 @@ extern char _binary_shell_bin_start[], _binary_shell_bin_size[];
 
 次に、実行イメージをプロセスのアドレス空間にマップする処理を`create_process`関数に追加します。
 
-```c [kernel.c] {1-3,5,11,20-35}
+```c [kernel.c] {1-3,5,11,20-38}
 void user_entry(void) {
     PANIC("not yet implemented"); // 後で実装する
 }
@@ -60,6 +60,9 @@ struct process *create_process(const void *image, size_t image_size) {
         map_page(page_table, USER_BASE + off, page,
                  PAGE_U | PAGE_R | PAGE_W | PAGE_X);
     }
+
+    // コピーした命令が命令フェッチに見えるようにする
+    __asm__ __volatile__("fence.i" ::: "memory");
 ```
 
 `create_process`関数は、実行イメージへのポインタ (`image`) とイメージサイズ (`image_size`) を引数に取るように変更しました。指定されたサイズ分、実行イメージをページ単位でコピーして、ユーザーモードのページにマッピングしています。また、初回のコンテキストスイッチ時のジャンプ先を`user_entry`に設定しています。今のところは空っぽの関数にしておきます。

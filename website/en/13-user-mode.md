@@ -20,7 +20,7 @@ extern char _binary_shell_bin_start[], _binary_shell_bin_size[];
 
 Also, update the `create_process` function to start the application:
 
-```c [kernel.c] {1-3,5,11,20-33}
+```c [kernel.c] {1-3,5,11,20-36}
 void user_entry(void) {
     PANIC("not yet implemented");
 }
@@ -54,6 +54,9 @@ struct process *create_process(const void *image, size_t image_size) {
         map_page(page_table, USER_BASE + off, page,
                  PAGE_U | PAGE_R | PAGE_W | PAGE_X);
     }
+
+    // Make the copied instructions visible to instruction fetches.
+    __asm__ __volatile__("fence.i" ::: "memory");
 ```
 
 We've modified `create_process` to take the pointer to the execution image (`image`) and the image size (`image_size`) as arguments. It copies the execution image page by page for the specified size and maps it to the process' page table. Also, it sets the jump destination for the first context switch to `user_entry`. For now, we'll keep this as an empty function.
