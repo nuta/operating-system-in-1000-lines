@@ -14,7 +14,7 @@ title: 页表
 
 在本书中，我们使用 RISC-V 的一种分页机制，称为 Sv32，它使用两级页表。32位虚拟地址被分为一级页表索引（`VPN[1]`）、二级索引（`VPN[0]`）和页内偏移。
 
-试用 **[RISC-V Sv-32 Virtual Address Breakdown](https://riscv-sv32-virtual-address.vercel.app/)** 来查看虚拟地址是如何被分解为页表索引和偏移的。
+试用 **[RISC-V Sv-32 Virtual Address Breakdown](https://osdev.wiki/wiki/RISC-V_Paging)** 来查看虚拟地址是如何被分解为页表索引和偏移的。
 
 以下是一些示例：
 
