@@ -16,7 +16,7 @@
 - 第二層頁表索引（`VPN[0]`）
 - 分頁內偏移量（page offset）
 
-你可以試試這個工具 [RISC-V Sv32 虛擬位址拆解工具](https://riscv-sv32-virtual-address.vercel.app/)，來看看虛擬位址是如何被拆解成頁表索引與偏移量的。
+你可以試試這個工具 [RISC-V Sv32 虛擬位址拆解工具](https://osdev.wiki/wiki/RISC-V_Paging)，來看看虛擬位址是如何被拆解成頁表索引與偏移量的。
 以下是一些範例：
 
 | 虛擬位址（Virtual Address） | `VPN[1]` (10 bits) | `VPN[0]` (10 bits) | 位移量 Offset (12 bits) |

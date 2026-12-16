@@ -14,7 +14,7 @@ title: 페이지 테이블
 
 이 책에서는 RISC-V의 페이징 메커니즘 중 하나인 Sv32를 사용합니다. Sv32는 2단계(page table)로 구성된 페이지 테이블 방식을 사용합니다. 32비트 가상 주소는 1단계 페이지 테이블 인덱스(`VPN[1]`), 2단계 인덱스(`VPN[0]`), 그리고 페이지 오프셋 (`offset`)으로 나뉩니다.
 
-[RISC-V Sv-32 Virtual Address Breakdown](https://riscv-sv32-virtual-address.vercel.app/) 를 사용해 가상 주소가 어떻게 구성되는지 확인해볼 수 있습니다.
+[RISC-V Sv-32 Virtual Address Breakdown](https://osdev.wiki/wiki/RISC-V_Paging) 를 사용해 가상 주소가 어떻게 구성되는지 확인해볼 수 있습니다.
 
 아래는 몇 가지 예시입니다:
 
