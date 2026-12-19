@@ -11,8 +11,6 @@ In the previous chapter, we learned that SBI is an "API for OS". To call the SBI
 ```c [kernel.c] {1, 5-26, 29-32}
 #include "kernel.h"
 
-extern char __bss[], __bss_end[], __stack_top[];
-
 struct sbiret sbi_call(long arg0, long arg1, long arg2, long arg3, long arg4,
                        long arg5, long fid, long eid) {
     register long a0 __asm__("a0") = arg0;
@@ -37,6 +35,8 @@ void putchar(char ch) {
 }
 
 void kernel_main(void) {
+    memset(__bss, 0, (size_t) __bss_end - (size_t) __bss);
+
     const char *s = "\n\nHello World!\n";
     for (int i = 0; s[i] != '\0'; i++) {
         putchar(s[i]);
@@ -125,20 +125,20 @@ Hello World!
 >
 > When SBI is called, characters will be displayed as follows:
 >
-> 1. The kernel (in S-mode) executes `ecall` instruction. The CPU jumps to the M-mode trap handler (`mtvec` register), which is set by OpenSBI during startup.
+> 1. The kernel (in S-mode) executes the `ecall` instruction. The CPU jumps to the M-mode trap handler (`mtvec` register), which is set by OpenSBI during startup.
 > 2. After saving registers, the [trap handler written in C](https://github.com/riscv-software-src/opensbi/blob/0ad866067d7853683d88c10ea9269ae6001bcf6f/lib/sbi/sbi_trap.c#L263) is called.
 > 3. Based on the `eid`, the [corresponding SBI processing function is called](https://github.com/riscv-software-src/opensbi/blob/0ad866067d7853683d88c10ea9269ae6001bcf6f/lib/sbi/sbi_ecall_legacy.c#L63C2-L65).
 > 4. The [device driver](https://github.com/riscv-software-src/opensbi/blob/0ad866067d7853683d88c10ea9269ae6001bcf6f/lib/utils/serial/uart8250.c#L77) for the 8250 UART ([Wikipedia](https://en.wikipedia.org/wiki/8250_UART)) sends the character to QEMU.
 > 5. QEMU's 8250 UART emulation implementation receives the character and sends it to the standard output.
 > 6. The terminal emulator displays the character.
 >
-> That is, by calling `Console Putchar` function is not a magic at all - it just uses the device driver implemented in OpenSBI!
+> That is, the `Console Putchar` function is not magic at all - it just uses the device driver implemented in OpenSBI!
 
 ## `printf` function
 
 We've successfully printed some characters. The next item is implementing `printf` function.
 
-`printf` function takes a format string, and the values to be embedded in the output. For example, `printf("1 + 2 = %d", 1 + 2)` will display `1 + 2 = 3`.
+The `printf` function takes a format string, and the values to be embedded in the output. For example, `printf("1 + 2 = %d", 1 + 2)` will display `1 + 2 = 3`.
 
 While `printf` bundled in the C standard library has a very rich set of features, let's start with a minimal version. Specifically, we'll implement a `printf` that supports three format specifiers: `%d` (decimal), `%x` (hexadecimal), and `%s` (string).
 
@@ -237,10 +237,11 @@ We're simply defining these as aliases for the versions with `__builtin_` prefix
 Now we've implemented `printf`. Let's add a "Hello World" from the kernel:
 
 ```c [kernel.c] {2,5-6}
-#include "kernel.h"
 #include "common.h"
 
 void kernel_main(void) {
+    memset(__bss, 0, (size_t) __bss_end - (size_t) __bss);
+
     printf("\n\nHello %s\n", "World!");
     printf("1 + 2 = %d, %x\n", 1 + 2, 0x1234abcd);
 
