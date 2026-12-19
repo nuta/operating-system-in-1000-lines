@@ -11,8 +11,6 @@ In the previous chapter, we learned that SBI is an "API for OS". To call the SBI
 ```c [kernel.c] {1, 5-26, 29-32}
 #include "kernel.h"
 
-extern char __bss[], __bss_end[], __stack_top[];
-
 struct sbiret sbi_call(long arg0, long arg1, long arg2, long arg3, long arg4,
                        long arg5, long fid, long eid) {
     register long a0 __asm__("a0") = arg0;
@@ -37,6 +35,8 @@ void putchar(char ch) {
 }
 
 void kernel_main(void) {
+    memset(__bss, 0, (size_t) __bss_end - (size_t) __bss);
+
     const char *s = "\n\nHello World!\n";
     for (int i = 0; s[i] != '\0'; i++) {
         putchar(s[i]);
@@ -237,10 +237,11 @@ We're simply defining these as aliases for the versions with `__builtin_` prefix
 Now we've implemented `printf`. Let's add a "Hello World" from the kernel:
 
 ```c [kernel.c] {2,5-6}
-#include "kernel.h"
 #include "common.h"
 
 void kernel_main(void) {
+    memset(__bss, 0, (size_t) __bss_end - (size_t) __bss);
+
     printf("\n\nHello %s\n", "World!");
     printf("1 + 2 = %d, %x\n", 1 + 2, 0x1234abcd);
 
