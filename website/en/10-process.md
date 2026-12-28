@@ -429,3 +429,7 @@ Another solution is to have multiple exception handlers. In the RISC-V version o
 We have now achieved the ability to run multiple processes concurrently, realizing a multi-tasking OS.
 
 However, as it stands, processes can freely read and write to the kernel's memory space. It's super insecure! In the coming chapters, we'll look at how to safely run applications, in other words, how to isolate the kernel and applications.
+
+> [!WARNING]
+>
+> Before continuing, remove the `proc_a` and `proc_b` process creation calls from `kernel_main` in `kernel.c`. They were only for testing the scheduler; leaving them in will interfere with the application examples in the coming chapters.
